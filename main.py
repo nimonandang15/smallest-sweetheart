@@ -20,13 +20,13 @@ def answer(case):
     for line in case["history"]:
         if line.startswith("user: "):
             text = line[6:]
-            line_words = words(text)
-            if any(len(w) >= 3 and w.lower() in triggers for w in line_words):
+            lowered = {w.lower() for w in words(text) if len(w) >= 3}
+            if not triggers.isdisjoint(lowered):
                 for name in names(text):
                     if name not in recalled:
                         recalled.append(name)
     given = names(case["message"])
-    reply_names = recalled + [n for n in given if n not in recalled]
+    reply_names = list(dict.fromkeys(recalled + given))
     reply = " ".join([case["name"] + ",", mood, *reply_names, mood + "!"])
     return {"reply": reply, "remember": ["met " + n for n in given]}
 
